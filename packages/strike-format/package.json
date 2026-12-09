@@ -1,0 +1,23 @@
+{
+  "name": "strike-format",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Alesis Strike / Strike Pro / Strike Pro SE (.sin, .skt, 44.1kHz 16-bit WAV, SD layout) codec. Pure TS, zero runtime deps.",
+  "type": "module",
+  "exports": {
+    "./types.js": "./src/types.ts",
+    "./sin.js": "./src/sin.ts",
+    "./skt.js": "./src/skt.ts",
+    "./wav.js": "./src/wav.ts",
+    "./sd.js": "./src/sd.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.5.0",
+    "vitest": "^4.1.12"
+  }
+}
