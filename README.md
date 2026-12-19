@@ -16,7 +16,7 @@ Built in React 19 + TypeScript + Vite + Electron in the Performance Percussion v
 ## Run & Build
 
 ```bash
-npm install        # installs deps + local packages/strike-format
+npm ci             # installs locked deps + local packages/strike-format
 npm run dev        # Vite dev server (http://localhost:5225)
 npm run build      # Production web bundle (dist/)
 npm run electron   # Desktop Electron app with SD volume detection & safe write
