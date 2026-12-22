@@ -7,6 +7,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { execFile } = require('node:child_process');
+const { writeSet } = require('./write-set.cjs');
 
 app.setName('Strike Editor');
 
@@ -194,6 +195,17 @@ function createWindow() {
     },
   });
 
+  mainWin.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  mainWin.webContents.on('will-navigate', (event) => event.preventDefault());
+  mainWin.webContents.on('will-prevent-unload', (event) => {
+    const choice = dialog.showMessageBoxSync(mainWin, {
+      type: 'warning', buttons: ['Keep editing', 'Close without saving'], defaultId: 0, cancelId: 0,
+      message: 'You have unsaved changes.',
+      detail: 'Write your kits to the SD card or a folder to keep them.',
+    });
+    if (choice === 1) event.preventDefault();
+  });
+
   if (!app.isPackaged && process.env.VITE_DEV_SERVER_URL) {
     mainWin.loadURL(process.env.VITE_DEV_SERVER_URL);
   } else {
@@ -240,36 +252,14 @@ app.whenReady().then(() => {
       }
     }
 
-    const backupDir = path.join(BACKUP_ROOT, uniqueTimestampSlug());
-    let backedUp = 0;
-    let written = 0;
-    let totalBytes = 0;
-
-    for (const file of files) {
-      const safeRel = normalizeRel(file.relPath);
-      const target = path.join(rootPath, safeRel);
-      const resolvedRoot = path.resolve(rootPath);
-      if (!path.resolve(target).startsWith(resolvedRoot + path.sep)) {
-        throw new Error(`Path escapes workspace root: ${safeRel}`);
-      }
-      if (fs.existsSync(target)) {
-        const bTarget = path.join(backupDir, safeRel);
-        ensureDir(path.dirname(bTarget));
-        fs.copyFileSync(target, bTarget);
-        backedUp++;
-      }
-      const data = file.bytes instanceof Uint8Array ? file.bytes : new Uint8Array(file.bytes);
-      totalBytes += writeFileAtomic(target, data);
-      stripOwnAppleDouble(target);
-      written++;
-    }
-
-    return {
-      written,
-      backedUp,
-      backupDir: backedUp > 0 ? backupDir : null,
-      totalBytes,
-    };
+    return writeSet({
+      rootPath,
+      files,
+      backupDir: path.join(BACKUP_ROOT, uniqueTimestampSlug()),
+      normalizeRel,
+      writeFile: writeFileAtomic,
+      onWritten: stripOwnAppleDouble,
+    });
   });
 
   ipcMain.handle('strike:openFileDialog', async (evt, filters) => {

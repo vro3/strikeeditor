@@ -36,6 +36,7 @@ import {
   type WorkspaceWriteFile,
 } from './bridge.js';
 import { createStarterWorkspace, type StrikeWorkspaceDoc } from './starter.js';
+import { useUnsavedGuard } from './unsavedGuard.js';
 import { WorkspaceHeader, type StrikeView } from './WorkspaceHeader.js';
 
 const MAX_UNDO = 25;
@@ -69,6 +70,7 @@ export default function App() {
   const [workspaceRoot, setWorkspaceRoot] = useState<string | null>(null);
   const [activeVolUuid, setActiveVolUuid] = useState<string | undefined>(undefined);
   const [dirty, setDirty] = useState(false);
+  useUnsavedGuard(dirty);
 
   const kitKeys = useMemo(() => Array.from(doc.kits.keys()).sort(), [doc.kits]);
   const instKeys = useMemo(() => Array.from(doc.instruments.keys()).sort(), [doc.instruments]);
