@@ -11,6 +11,17 @@ const { writeSet } = require('./write-set.cjs');
 
 app.setName('Strike Editor');
 
+// A second copy would compete for the same files and MIDI ports. Bring the
+// open one forward instead. (macOS already does this for App Store builds.)
+if (!process.argv.includes('--smoke') && !process.mas && !app.requestSingleInstanceLock()) process.exit(0);
+app.on('second-instance', () => {
+  const open = BrowserWindow.getAllWindows()[0];
+  if (!open) return;
+  if (open.isMinimized()) open.restore();
+  open.show();
+  open.focus();
+});
+
 const PP_DOCS = path.join(os.homedir(), 'Documents', 'Performance Percussion');
 const BACKUP_ROOT = path.join(PP_DOCS, 'Strike Editor Backups');
 const DIST_INDEX_URL = pathToFileURL(path.join(__dirname, '..', 'dist', 'index.html')).href;
